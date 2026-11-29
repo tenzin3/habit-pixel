@@ -1,11 +1,12 @@
 /* Dotday service worker: makes the app work offline.
  * Bump CACHE when you change any app file so phones pick up the new version.
  */
-const CACHE = 'dotday-v1';
+const CACHE = 'dotday-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './library.js',
   './app.js',
   './manifest.webmanifest',
   './icons/favicon.png',

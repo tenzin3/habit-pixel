@@ -8,13 +8,15 @@ A free, offline, private habit tracker for your phone. Every time you do a habit
 
 ## Features
 
-- Pixel grid for every habit (last 18 weeks on the home screen, a full year in the habit view)
-- Daily, weekly or monthly goals, with a target count (e.g. *8 glasses a day*, *3 times a week*)
-- One-tap check-in, with **Undo**
-- Tap any past dot to fix a missed check-in, add a **note** and your **mood**
-- Streaks (current and best), success rate, total check-ins
-- Overview: check-ins over the last 14 days, top streaks, mood summary
-- Categories with filter chips, custom icons (emoji) and colors
+- **Quick habits library**: 110 ready-made habits in categories (Fitness, Health, Nutrition, Mind, Productivity, Self-care, Social, Finance), with search and multi-select
+- **Positive and negative habits**: build good habits, or quit and limit bad ones (e.g. *Stop smoking ≤0/day*, *Limit coffee ≤2 cups/day*)
+- Pixel grid for every habit, with weekday and month labels (34 weeks on the card, a full year in the habit view)
+- Daily, weekly or monthly goals with a target count and unit (e.g. *8 glasses a day*, *3 times a week*)
+- One-tap check-in with **Undo**
+- **Date strip** and calendar button to log past days
+- Tap any dot to add a **note** and your **mood**; long-press a card for options
+- Tabs: **Habits**, **Journal** (all notes and moods), **Analytics** (streaks, success rates, 14-day chart, mood), **Settings**
+- Category filter chips, search and sort (your order, A → Z, by streak)
 - Reorder, archive and restore, delete
 - Light, dark or system theme; week starts Monday or Sunday
 - Export / import backup (JSON file)
@@ -70,6 +72,7 @@ After changing any file, bump the `CACHE` name in `sw.js` (e.g. `dotday-v2`) so 
 | `index.html` | Page layout |
 | `styles.css` | Look and feel, light and dark themes |
 | `app.js` | All app logic: habits, check-ins, streaks, storage |
+| `library.js` | The ready-made habits in the Quick habits picker |
 | `sw.js` | Service worker, for offline use |
 | `manifest.webmanifest` | Lets Android install it as an app |
 | `icons/` | App icons |
