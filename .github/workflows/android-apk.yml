@@ -14,12 +14,7 @@ name: Build Android APK
 on:
   workflow_dispatch:          # "Run workflow" button on the Actions tab
   push:
-    branches: [main]
-    paths:
-      - manifest.webmanifest
-      - icons/**
-      - twa/twa-manifest.json
-      - .github/workflows/android-apk.yml
+    branches: [main]          # builds a new APK on every push to main
 
 permissions:
   contents: write             # needed to create the release
