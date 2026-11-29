@@ -34,6 +34,7 @@
   let page = 'habits';
   let selDate = null;          // null = today
   let search = '';
+  let reordering = false;
 
   function load() {
     try {
@@ -260,6 +261,8 @@
 
   function renderHabits() {
     const habits = activeHabits();
+    document.body.classList.toggle('reordering', reordering);
+    if (reordering) { renderReorder(habits); return; }
     const cats = categories();
     if (activeCategory !== 'All' && !cats.includes(activeCategory)) activeCategory = 'All';
     $('#category-chips').innerHTML = cats.map(c =>
@@ -275,7 +278,7 @@
     if (sort === 'streak') { const m = new Map(shown.map(h => [h.id, streaks(h).current])); shown.sort((a, b) => m.get(b.id) - m.get(a.id)); }
     $('#btn-sort').classList.toggle('active', sort !== 'custom');
     $('#sort-note').hidden = sort === 'custom';
-    $('#sort-note').textContent = sort === 'name' ? 'Sorted A → Z' : 'Sorted by streak';
+    $('#sort-note').textContent = sort === 'name' ? 'Sorted A → Z · tap ⇅ to change' : 'Sorted by streak · tap ⇅ to change';
     $('#btn-calendar').classList.toggle('active', !!selDate);
 
     $('#empty-state').hidden = habits.length > 0;
@@ -844,6 +847,112 @@
     save(); render(); toast(dir < 0 ? 'Moved up' : 'Moved down');
   }
 
+  // ---------- Sorting & drag to reorder ----------
+  function openSortMenu() {
+    const cur = state.settings.sort;
+    const opt = (v, label) => `<button type="button" class="list-item" data-sort="${v}"><span>${cur === v ? '●' : '○'}</span><span class="grow">${label}</span></button>`;
+    openSheet(`
+      <div class="sheet-title">
+        <div><h2>Sort habits</h2></div>
+        <button type="button" class="x-btn" id="so-x" aria-label="Close">${ICON_X}</button>
+      </div>
+      <div class="list">
+        ${opt('custom', 'My order')}
+        ${opt('name', 'A → Z')}
+        ${opt('streak', 'By streak')}
+      </div>
+      <button type="button" class="btn dark block" id="so-reorder" style="margin-top:14px">≡ Reorder habits (drag)</button>
+    `, root => {
+      root.querySelector('#so-x').onclick = () => closeSheet();
+      root.querySelectorAll('[data-sort]').forEach(b => {
+        b.onclick = () => { state.settings.sort = b.dataset.sort; save(); closeSheet(); render(); };
+      });
+      root.querySelector('#so-reorder').onclick = () => startReorder();
+    });
+  }
+
+  function startReorder() {
+    if (activeHabits().length < 2) { closeSheet(); toast('Add at least 2 habits to reorder'); return; }
+    state.settings.sort = 'custom'; save();
+    reordering = true;
+    closeSheet();
+    page = 'habits';
+    window.scrollTo(0, 0);
+    render();
+  }
+
+  function renderReorder(habits) {
+    $('#empty-state').hidden = true;
+    $('#sort-note').hidden = true;
+    $('#habit-list').innerHTML = `
+      <div class="re-bar">
+        <span>Drag ≡ to reorder</span>
+        <button type="button" class="btn dark" id="re-done">Done</button>
+      </div>
+      <div class="re-list" id="re-list">
+        ${habits.map(h => `
+          <div class="re-row" data-rid="${h.id}">
+            <span class="re-icon" style="background:${hexA(h.color, 0.18)}">${esc(h.emoji)}</span>
+            <span class="re-name">${esc(h.name)}</span>
+            <span class="re-handle" aria-label="Drag to move ${esc(h.name)}">
+              <svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg>
+            </span>
+          </div>`).join('')}
+      </div>`;
+    $('#re-done').onclick = () => { reordering = false; render(); toast('Order saved'); };
+    renderDateStrip();
+  }
+
+  function saveDomOrder(list) {
+    const ids = [...list.querySelectorAll('[data-rid]')].map(r => r.dataset.rid);
+    ids.forEach((id, i) => { const h = state.habits.find(x => x.id === id); if (h) h.order = i; });
+    save();
+  }
+
+  // Pointer-based drag (works with touch and mouse)
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('.re-handle');
+    if (!handle) return;
+    const row = handle.closest('.re-row');
+    e.preventDefault();
+    drag = { row, list: row.parentElement, startY: e.pageY, id: e.pointerId };
+    row.classList.add('dragging');
+    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    if (navigator.vibrate) navigator.vibrate(10);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    // auto-scroll near the edges of the screen
+    const edge = 90;
+    if (e.clientY < edge) window.scrollBy(0, -8);
+    else if (e.clientY > window.innerHeight - edge - 70) window.scrollBy(0, 8);
+    const { row, list } = drag;
+    let dy = e.pageY - drag.startY;
+    const next = row.nextElementSibling;
+    const prev = row.previousElementSibling;
+    if (next && dy > next.offsetHeight / 2 + 4) {
+      list.insertBefore(next, row);
+      drag.startY += next.offsetHeight + 8;
+      dy = e.pageY - drag.startY;
+    } else if (prev && dy < -(prev.offsetHeight / 2 + 4)) {
+      list.insertBefore(row, prev);
+      drag.startY -= prev.offsetHeight + 8;
+      dy = e.pageY - drag.startY;
+    }
+    row.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const endDrag = e => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    drag.row.classList.remove('dragging');
+    drag.row.style.transform = '';
+    saveDomOrder(drag.list);
+    drag = null;
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+
   // ---------- Backup ----------
   function exportData() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -892,7 +1001,7 @@
     const pill = e.target.closest('[data-date]');
     if (pill) { selDate = pill.dataset.date === dkey(today()) ? null : pill.dataset.date; render(); return; }
     const tab = e.target.closest('[data-page]');
-    if (tab) { page = tab.dataset.page; window.scrollTo(0, 0); render(); }
+    if (tab) { page = tab.dataset.page; reordering = false; window.scrollTo(0, 0); render(); }
   });
 
   $('#btn-add').onclick = openLibrary;
@@ -905,12 +1014,7 @@
     else { search = ''; $('#search-input').value = ''; render(); }
   };
   $('#search-input').oninput = e => { search = e.target.value.trim(); renderHabits(); };
-  $('#btn-sort').onclick = () => {
-    const order = ['custom', 'name', 'streak'];
-    state.settings.sort = order[(order.indexOf(state.settings.sort) + 1) % order.length];
-    save(); render();
-    toast(state.settings.sort === 'custom' ? 'Your order' : state.settings.sort === 'name' ? 'Sorted A → Z' : 'Sorted by streak');
-  };
+  $('#btn-sort').onclick = openSortMenu;
   $('#btn-calendar').onclick = () => {
     const inp = $('#date-input');
     inp.max = dkey(today());

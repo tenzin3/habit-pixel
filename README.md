@@ -16,7 +16,8 @@ A free, offline, private habit tracker for your phone. Every time you do a habit
 - **Date strip** and calendar button to log past days
 - Tap any dot to add a **note** and your **mood**; long-press a card for options
 - Tabs: **Habits**, **Journal** (all notes and moods), **Analytics** (streaks, success rates, 14-day chart, mood), **Settings**
-- Category filter chips, search and sort (your order, A → Z, by streak)
+- Category filter chips, search and sort (my order, A → Z, by streak)
+- **Drag to reorder**: tap ⇅ → *Reorder habits*, then drag the ≡ handles
 - Reorder, archive and restore, delete
 - Light, dark or system theme; week starts Monday or Sunday
 - Export / import backup (JSON file)
