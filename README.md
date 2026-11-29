@@ -1,6 +1,6 @@
 # Dotday – Habit Tracker
 
-**Try it:** https://tenzin3.github.io/habit-pixel/ · **Android app:** [dotday.apk](https://github.com/tenzin3/habit-pixel/releases/latest/download/dotday.apk)
+**Try it:** https://tenzin3.github.io/habit-pixel/
 
 A free, offline, private habit tracker. Every check-in fills a dot, so you can see your consistency at a glance. No account, no ads, no tracking, and your data stays on your phone.
 
@@ -27,7 +27,7 @@ A free, offline, private habit tracker. Every check-in fills a dot, so you can s
 
 ## Install on Android
 
-Open the link above in Chrome → **⋮** → **Add to Home screen**, or install the APK.
+Open the link above in Chrome → **⋮** → **Add to Home screen**.
 
 ## Run locally
 
