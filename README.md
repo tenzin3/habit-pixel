@@ -34,6 +34,8 @@ Dotday runs right in your browser at **[tenzin3.github.io/habit-pixel](https://t
 - **Android:** [download the APK](https://github.com/tenzin3/habit-pixel/releases/latest/download/dotday.apk), or open the website in Chrome → **⋮** → **Add to Home screen**
 - **iPhone / iPad:** open the website in Safari → **Share** → **Add to Home Screen**
 
+The Android APK is made with [PWABuilder](https://www.pwabuilder.com), a free tool from Microsoft that turns a website into an installable app. It packages this site as an Android app (a Trusted Web Activity), so the APK always shows the latest version of the website and doesn't need reinstalling when the app updates.
+
 ## Run locally
 
 ```bash
