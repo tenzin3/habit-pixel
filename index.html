@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dotday – Habit Tracker</title>
+  <meta name="description" content="A free, offline, private habit tracker. One colored dot for every day you show up.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/favicon.png" alt="" class="brand-icon">
+      <h1>Dotday</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-stats" aria-label="Overview">📊</button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="today-line" id="today-line"></div>
+    <nav class="chips" id="category-chips" aria-label="Categories"></nav>
+    <section id="habit-list" class="habit-list" aria-live="polite"></section>
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-grid" aria-hidden="true"></div>
+      <h2>No habits yet</h2>
+      <p>Add your first habit. Every time you do it, a dot gets colored in.</p>
+      <button class="btn primary" id="btn-empty-add">+ Add a habit</button>
+    </div>
+  </main>
+
+  <button class="fab" id="btn-add" aria-label="Add habit">+</button>
+
+  <!-- Bottom sheet used for all dialogs -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div id="sheet-content"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>

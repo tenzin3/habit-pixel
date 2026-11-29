@@ -1,0 +1,79 @@
+# Dotday – Habit Tracker
+
+A free, offline, private habit tracker for your phone. Every time you do a habit, a dot in its grid gets colored in, so you can see your consistency at a glance.
+
+- **100% free.** No paid services, no accounts, no ads, no tracking.
+- **Works offline.** Installs to your Android home screen like a normal app.
+- **Private.** All data stays on your phone (browser storage). Export a backup any time.
+
+## Features
+
+- Pixel grid for every habit (last 18 weeks on the home screen, a full year in the habit view)
+- Daily, weekly or monthly goals, with a target count (e.g. *8 glasses a day*, *3 times a week*)
+- One-tap check-in, with **Undo**
+- Tap any past dot to fix a missed check-in, add a **note** and your **mood**
+- Streaks (current and best), success rate, total check-ins
+- Overview: check-ins over the last 14 days, top streaks, mood summary
+- Categories with filter chips, custom icons (emoji) and colors
+- Reorder, archive and restore, delete
+- Light, dark or system theme; week starts Monday or Sunday
+- Export / import backup (JSON file)
+
+## Run it on your computer
+
+It's plain HTML, CSS and JavaScript, with no build step and nothing to install.
+
+```bash
+cd ~/Desktop/habit-pixel
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000 in your browser.
+
+## Put it on your Android phone (free, using GitHub Pages)
+
+1. Push this project to GitHub (see below).
+2. On GitHub, open the repo → **Settings** → **Pages**.
+3. Under **Build and deployment**, set **Source: Deploy from a branch**, **Branch: `main`**, folder **`/ (root)`**, then **Save**.
+4. After about a minute, your app is live at
+   **https://tenzin3.github.io/habit-pixel/**
+5. On your phone, open that link in **Chrome** → tap **⋮** → **Add to Home screen** (or **Install app**).
+
+It now has its own icon, opens full screen, and works without internet.
+
+### Want a real `.apk` file? (optional, also free)
+
+1. Go to https://www.pwabuilder.com
+2. Paste your app link (`https://tenzin3.github.io/habit-pixel/`) and click **Start**.
+3. Choose **Android** → **Generate** and download the package.
+4. Copy the `.apk` to your phone and open it (allow "Install unknown apps" for your file manager when asked).
+
+## Push to GitHub
+
+```bash
+cd ~/Desktop/habit-pixel
+git push -u origin main
+```
+
+## Your data
+
+Everything is saved in your browser's storage on that device only. Clearing Chrome's site data or uninstalling deletes it, so use **⚙️ Settings → Export** now and then and keep the file somewhere safe (e.g. Google Drive). Use **Import** to restore it on any device.
+
+## Updating the app
+
+After changing any file, bump the `CACHE` name in `sw.js` (e.g. `dotday-v2`) so installed copies pick up the new version, then push.
+
+## Project files
+
+| File | What it does |
+|---|---|
+| `index.html` | Page layout |
+| `styles.css` | Look and feel, light and dark themes |
+| `app.js` | All app logic: habits, check-ins, streaks, storage |
+| `sw.js` | Service worker, for offline use |
+| `manifest.webmanifest` | Lets Android install it as an app |
+| `icons/` | App icons |
+
+## License
+
+MIT, free to use, change and share.
