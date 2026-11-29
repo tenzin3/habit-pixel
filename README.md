@@ -4,6 +4,17 @@
 
 A free, offline, private habit tracker. Every check-in fills a dot, so you can see your consistency at a glance. No account, no ads, no tracking, and your data stays on your phone.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="250" alt="Habits with pixel grids">
+  <img src="docs/screenshots/library.png" width="250" alt="Quick habits library">
+  <img src="docs/screenshots/detail.png" width="250" alt="Habit stats and yearly grid">
+</p>
+<p align="center">
+  <img src="docs/screenshots/analytics.png" width="250" alt="Analytics">
+  <img src="docs/screenshots/journal.png" width="250" alt="Journal with notes and moods">
+  <img src="docs/screenshots/dark.png" width="250" alt="Dark theme">
+</p>
+
 ## Features
 
 - 110 ready-made habits, plus custom ones
