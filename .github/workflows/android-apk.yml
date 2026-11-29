@@ -1,0 +1,117 @@
+# Builds a signed Android APK of Dotday and publishes it as a GitHub Release.
+# Uses Google's Bubblewrap (the same tool PWABuilder uses), so it's free.
+#
+# One-time setup — add these in GitHub: Settings → Secrets and variables → Actions:
+#   KEYSTORE_BASE64    your PWABuilder signing.keystore, base64-encoded
+#   KEYSTORE_PASSWORD  "Key store password" from signing-key-info.txt
+#   KEY_PASSWORD       "Key password" from signing-key-info.txt
+#   KEY_ALIAS          "Key alias" from signing-key-info.txt
+# Also make sure "packageId" in twa/twa-manifest.json matches the
+# Package ID you used on PWABuilder.
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - manifest.webmanifest
+      - icons/**
+      - twa/twa-manifest.json
+      - .github/workflows/android-apk.yml
+
+permissions:
+  contents: write             # needed to create the release
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUBBLEWRAP_IMAGE: ghcr.io/googlechromelabs/bubblewrap:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          missing=""
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see the top of this workflow file)"
+            exit 1
+          fi
+
+      - name: Wait for GitHub Pages to serve the latest manifest
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS https://tenzin3.github.io/habit-pixel/manifest.webmanifest > /dev/null && exit 0
+            sleep 15
+          done
+          echo "::error::Site not reachable"; exit 1
+
+      - name: Prepare build folder
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RUN: ${{ github.run_number }}
+        run: |
+          mkdir -p build
+          echo "$KEYSTORE_BASE64" | base64 -d > build/android.keystore
+          # Each build gets a higher version code so Android installs it as an update.
+          jq --argjson code "$((100 + RUN))" --arg name "1.0.$RUN" --arg alias "$KEY_ALIAS" \
+            '.appVersionCode = $code | .appVersionName = $name | .appVersion = $name
+             | .signingKey.alias = $alias | .signingKey.path = "./android.keystore"' \
+            twa/twa-manifest.json > build/twa-manifest.json
+          cat build/twa-manifest.json
+
+      - name: Generate Android project (Bubblewrap)
+        run: |
+          docker run --rm -v "$PWD/build:/app" -w /app "$BUBBLEWRAP_IMAGE" \
+            update --skipVersionUpgrade --manifest=/app/twa-manifest.json
+
+      - name: Build and sign APK (Bubblewrap)
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          docker run --rm -v "$PWD/build:/app" -w /app \
+            -e BUBBLEWRAP_KEYSTORE_PASSWORD -e BUBBLEWRAP_KEY_PASSWORD \
+            "$BUBBLEWRAP_IMAGE" build --skipPwaValidation --manifest=/app/twa-manifest.json
+          sudo chown -R "$(id -u):$(id -g)" build
+          cp build/app-release-signed.apk dotday.apk
+          cp build/app-release-bundle.aab dotday.aab
+          ls -la dotday.*
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotday-android-${{ github.run_number }}
+          path: |
+            dotday.apk
+            dotday.aab
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          gh release create "android-v1.0.$RUN" dotday.apk dotday.aab \
+            --title "Dotday for Android 1.0.$RUN" \
+            --notes "Download **dotday.apk** and open it on your Android phone to install or update. Built from ${GITHUB_SHA::7}." \
+            --latest
+
+      - name: Clean up signing key
+        if: always()
+        run: rm -f build/android.keystore

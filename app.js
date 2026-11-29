@@ -444,6 +444,8 @@
         </div>`).join('')}</div>` : '<p class="hint">Nothing archived. Hold a habit card and choose Archive.</p>'}
       <div class="section-title">About</div>
       <p class="hint">Dotday is free and open source. No account, no ads, no tracking — everything stays on your phone.</p>
+      <a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-top:10px"
+         href="https://github.com/tenzin3/habit-pixel/releases/latest/download/dotday.apk">⬇ Download Android app (.apk)</a>
       <div class="btn-row"><button type="button" class="btn danger" id="s-reset">Erase all data</button></div>`;
 
     const root = $('#page-settings');

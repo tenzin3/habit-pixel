@@ -44,7 +44,30 @@ Then open http://localhost:8000 in your browser.
 
 It now has its own icon, opens full screen, and works without internet.
 
-### Want a real `.apk` file? (optional, also free)
+### Automatic APK builds (GitHub Actions)
+
+The workflow in `.github/workflows/android-apk.yml` builds a signed APK with Google's free
+[Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap), the same tool PWABuilder uses, and publishes it as a
+GitHub Release. The latest APK is always at:
+
+**https://github.com/tenzin3/habit-pixel/releases/latest/download/dotday.apk**
+
+It runs when you change `manifest.webmanifest`, `icons/` or `twa/twa-manifest.json`, or when you press **Run workflow**
+on the **Actions** tab. Day-to-day changes to the app don't need a new APK, because the installed app loads the live site.
+
+**One-time setup** (uses the files from your PWABuilder download, so new builds install as updates):
+
+1. Open `signing-key-info.txt` from the PWABuilder zip.
+2. In `twa/twa-manifest.json`, set `"packageId"` to the **Package ID** you used on PWABuilder.
+3. On GitHub, go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `KEYSTORE_BASE64`: run `base64 -i signing.keystore | pbcopy` on your Mac, then paste
+   - `KEYSTORE_PASSWORD`: the *key store password*
+   - `KEY_PASSWORD`: the *key password*
+   - `KEY_ALIAS`: the *key alias*
+
+Never commit `signing.keystore` or your passwords to the repo.
+
+### Want a real `.apk` file by hand? (optional, also free)
 
 1. Go to https://www.pwabuilder.com
 2. Paste your app link (`https://tenzin3.github.io/habit-pixel/`) and click **Start**.
@@ -74,6 +97,8 @@ After changing any file, bump the `CACHE` name in `sw.js` (e.g. `dotday-v2`) so 
 | `styles.css` | Look and feel, light and dark themes |
 | `app.js` | All app logic: habits, check-ins, streaks, storage |
 | `library.js` | The ready-made habits in the Quick habits picker |
+| `twa/twa-manifest.json` | Android app settings for the APK build |
+| `.github/workflows/android-apk.yml` | Builds the APK on GitHub |
 | `sw.js` | Service worker, for offline use |
 | `manifest.webmanifest` | Lets Android install it as an app |
 | `icons/` | App icons |
