@@ -25,9 +25,14 @@ A free, offline, private habit tracker. Every check-in fills a dot, so you can s
 - Light/dark theme, works offline
 - Export/import backup
 
-## Install on Android
+## Website
 
-Open the link above in Chrome → **⋮** → **Add to Home screen**.
+Dotday runs right in your browser at **[tenzin3.github.io/habit-pixel](https://tenzin3.github.io/habit-pixel/)**. There's nothing to sign up for. It works on phones, tablets and computers, and keeps working offline once it's loaded. Your habits are saved in your browser on that device, so use **Settings → Export** to back them up or move them to another device.
+
+## Install
+
+- **Android:** [download the APK](https://github.com/tenzin3/habit-pixel/releases/latest/download/dotday.apk), or open the website in Chrome → **⋮** → **Add to Home screen**
+- **iPhone / iPad:** open the website in Safari → **Share** → **Add to Home Screen**
 
 ## Run locally
 
